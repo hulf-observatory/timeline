@@ -29,7 +29,7 @@ What the timeline takes from the catalogue: raster layers in the groups `archive
 digits of the title (land use is dated 2031). One entry per year; a window shows the map covering
 most of its frame, adjacent sheets join, overlapping ones are never stacked. Left out by constants
 near the top of the script: the 1854 plans (`SKIP_YEARS`), the 1954 NE44 city detail
-(`SKIP_LAYERS`); off at launch: 1911, 1954, 1956, 2031 (`LAUNCH_SKIP`).
+(`SKIP_LAYERS`); off at launch: 1911, 1954/1955 (the NE44-9 sheet, redated 1955 in Dec 2026), 1956, 2031 (`LAUNCH_SKIP`).
 
 Each window has a ⓘ with the maps in view, their source, licence and a PMTiles download, and shows
 "Loading…" while its tiles come in. If the catalogue cannot be fetched the page says so.
