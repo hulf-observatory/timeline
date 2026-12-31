@@ -71,7 +71,7 @@ const evaluate = async (expr) => {
 const problems = [];
 const origin = new URL(BASE).origin;
 const HOSTS = ['hyderabad.urbanobservatory.in', 'hulf-observatory.github.io', 'hyd-tiles.hulf-observatory.workers.dev',
-  'photon.komoot.io', 'api.urbanobservatory.in', 'github.com', 'objects.githubusercontent.com'];
+  'tiles.urbanobservatory.in', 'data.source.coop', 'photon.komoot.io', 'api.urbanobservatory.in', 'github.com', 'objects.githubusercontent.com'];
 const allowed = (u) => {
   if (u.startsWith('data:') || u.startsWith('blob:') || u === 'about:blank') return true;
   const x = new URL(u);
