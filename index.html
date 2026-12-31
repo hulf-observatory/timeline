@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>City Timeline</title>
 <meta name="description" content="Hyderabad's archive maps and imagery on one timeline, with today's map and satellite image.">
-<!-- One map, a timeline bar fixed at the bottom, Compare and Landmarks as tick boxes (Dec 2026). -->
+<!-- One map and a timeline bar fixed at the bottom. Compare adds a second map behind a divider, with its year in a
+     drop-down; "Add map" goes on to three or four windows side by side. Landmarks is a tick box (Dec 2026). -->
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <style>
@@ -38,19 +39,15 @@ button { font:inherit; color:inherit; }
 
 /* the map */
 #stage { position:relative; flex:1; min-height:0; background:#EDEEF0; overflow:hidden; }
-#mapA, #mapB { position:absolute; inset:0; }
-#mapB { clip-path:inset(0 0 0 var(--x)); }
-#mapB[hidden], #div[hidden], .side[hidden] { display:none; }
+#div[hidden] { display:none; }
 #div { position:absolute; top:0; bottom:0; left:var(--x); width:44px; margin-left:-22px; cursor:ew-resize; touch-action:none; z-index:5; }
 #div::before { content:''; position:absolute; left:21px; top:0; bottom:0; width:2px; background:#fff; box-shadow:0 0 0 1px rgba(17,24,39,.35); }
 #div i { position:absolute; left:2px; top:50%; width:40px; height:40px; margin-top:-20px; border-radius:50%; background:#fff; box-shadow:var(--shadow-float);
   display:flex; align-items:center; justify-content:center; font:700 15px Lato; font-style:normal; color:var(--ink); }
 /* text on the map: a halo, never a box */
-.side { position:absolute; bottom:12px; z-index:4; font:700 15px Lato; pointer-events:none; text-shadow:0 0 4px #fff,0 0 8px #fff,0 0 2px #fff; }
-#sideA { left:14px; } #sideB { right:14px; text-align:right; }
-#note { position:absolute; left:50%; top:64px; transform:translateX(-50%); z-index:6; max-width:calc(100% - 28px); display:flex; align-items:center; gap:10px;
+.note { position:absolute; left:50%; top:64px; transform:translateX(-50%); z-index:6; max-width:calc(100% - 28px); display:flex; align-items:center; gap:10px;
   padding:10px 12px 10px 14px; background:rgba(255,255,255,.94); border-radius:12px; box-shadow:var(--shadow-float); font-size:15px; }
-#note[hidden] { display:none; }
+.note[hidden] { display:none; }
 #load { position:absolute; left:50%; transform:translateX(-50%); bottom:10px; z-index:4; font:700 13px Lato; color:var(--text-2); text-shadow:0 0 4px #fff,0 0 8px #fff; opacity:0; transition:opacity .2s; }
 #load.on { opacity:1; }
 #src { position:absolute; right:14px; bottom:12px; z-index:7; width:min(360px, calc(100% - 28px)); max-height:60%; overflow:auto; padding:14px 16px;
@@ -72,13 +69,6 @@ button { font:inherit; color:inherit; }
 .tick { height:36px; display:inline-flex; align-items:center; gap:8px; padding:0 12px 0 10px; border:1px solid var(--border-2); border-radius:var(--r); cursor:pointer; font:700 14px Lato; user-select:none; background:var(--surface); }
 .tick input { width:18px; height:18px; margin:0; accent-color:var(--ink); }
 .tick:has(input:checked) { border-color:var(--ink); }
-#sides { display:flex; gap:8px; margin-top:10px; }
-#sides[hidden] { display:none; }
-#sides button { flex:1; min-width:0; height:40px; padding:0 12px; text-align:left; border:1px solid var(--border-2); border-radius:var(--r); background:var(--surface); cursor:pointer;
-  font:400 14px Lato; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-#sides button b { font-weight:700; }
-#sides button.on { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
-#sides .hint { font:900 11px Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-right:6px; }
 #tl { position:relative; display:flex; align-items:stretch; gap:6px; margin-top:10px; }
 #tl .nav { flex:none; width:36px; height:52px; border:1px solid var(--border); border-radius:var(--r); background:var(--surface); cursor:pointer; font:700 18px Lato; }
 #tl .nav:hover { background:var(--surface-2); }
@@ -106,13 +96,43 @@ button { font:inherit; color:inherit; }
   #opts { display:contents; }
   #now { flex:1 1 calc(100% - 100px); }
   #srcBtn { order:1; flex:none; }
+  #add { display:none !important; }
+  #stage.n2 #find { width:calc(100% - 212px); }
+  .wctl select { max-width:128px; }
   .tick, #zoomTo { order:2; flex:1 1 30%; justify-content:center; padding:0 6px; height:40px; }
-  #sides { margin-top:8px; } #tl { margin-top:6px; }
+  #tl { margin-top:6px; }
   #tl .nav { display:none; }
   #stops button { flex-basis:58px; }
   #src { left:14px; right:14px; width:auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
+
+/* map windows: one map; two = the second on top, cut at the divider; three or four = side by side */
+#wins { position:absolute; inset:0; }
+.win { position:absolute; inset:0; overflow:hidden; }
+.win .m { position:absolute; inset:0; }
+#stage.n2 .win + .win { pointer-events:none; }
+#stage.n2 .win + .win .m { clip-path:inset(0 0 0 var(--x)); pointer-events:auto; }
+#stage.n2 .win + .win .wctl { pointer-events:auto; }
+#stage.grid #wins { display:grid; gap:2px; grid-template-columns:repeat(var(--cols,2),1fr); grid-auto-rows:1fr; background:var(--border-2); }
+#stage.grid .win { position:relative; inset:auto; }
+/* text on the map: a halo, never a box */
+.lab { position:absolute; left:14px; bottom:12px; z-index:4; font:700 15px Lato; pointer-events:none; text-shadow:0 0 4px #fff,0 0 8px #fff,0 0 2px #fff; }
+#stage.n1 .lab { display:none; }
+#stage.n2 .win + .win .lab { left:auto; right:64px; }
+.wctl { position:absolute; top:12px; right:12px; z-index:5; display:flex; gap:6px; }
+.wctl select, .wctl button, #zoom button { height:40px; border:0; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:var(--shadow-float);
+  font:700 14px Lato; color:var(--ink); cursor:pointer; }
+.wctl select { padding:0 8px 0 12px; max-width:190px; }
+.wctl button { width:40px; font-size:16px; }
+#zoom { position:absolute; right:12px; bottom:12px; z-index:6; display:grid; gap:4px; }
+#zoom button { width:40px; font-size:20px; line-height:1; }
+.pin { width:16px; height:16px; border-radius:50%; background:var(--ink); border:3px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.4); }
+.lm-pop b { display:block; font:700 15px Lato; }
+.lm-pop small { display:block; color:var(--muted); font-size:13px; margin:2px 0 8px; }
+.maplibregl-popup { z-index:7; }
+.maplibregl-popup-content { border-radius:12px; padding:12px 14px; box-shadow:var(--shadow-float); font-family:Lato; }
+#add[hidden] { display:none; }
 
 /* Observatory menu in the app bar */
 .obs-mbtn { flex:none; width:36px; height:36px; border:1px solid var(--border); border-radius:var(--r); background:var(--surface);
@@ -145,16 +165,6 @@ button { font:inherit; color:inherit; }
 .ps-kind { flex:none; font:900 10px Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 .ps-status { margin:4px 8px; font-size:13px; color:var(--muted); }
 .ps-credit { margin:6px 8px 2px; padding-top:6px; border-top:1px solid var(--border); font-size:11px; color:var(--muted); }
-/* things pinned to a spot, drawn above both maps so the compare divider never cuts them */
-#pop, #pin { position:absolute; left:0; top:0; z-index:8; width:0; height:0; }
-#pop[hidden], #pin[hidden] { display:none; }
-#pop { z-index:10; }
-#pop .card { position:absolute; left:0; bottom:14px; transform:translateX(-50%); width:max-content; max-width:240px; padding:12px 14px;
-  background:#fff; border-radius:12px; box-shadow:var(--shadow-float); }
-#pop b { display:block; font:700 15px Lato; }
-#pop small { display:block; color:var(--muted); font-size:13px; margin:2px 0 8px; }
-#pin { pointer-events:none; }
-#pin::after { content:''; position:absolute; left:-8px; top:-8px; width:16px; height:16px; border-radius:50%; background:var(--ink); border:3px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.4); }
 </style>
 <!-- visit counter: page, referring site, country; no cookies, no IP addresses (live-feed/visits.js) -->
 <script src="https://api.urbanobservatory.in/visits.js" defer></script>
@@ -180,17 +190,12 @@ button { font:inherit; color:inherit; }
   <a href="https://hyderabad.urbanobservatory.in/about">About the Observatory</a>
 </nav>
 
-<main id="stage">
-  <div id="mapA"></div>
-  <div id="mapB" hidden></div>
+<main id="stage" class="n1">
+  <div id="wins"></div>
   <div id="div" hidden role="slider" aria-label="Drag to wipe between the two maps"><i>⇆</i></div>
-  <div class="side" id="sideA" hidden></div>
-  <div class="side" id="sideB" hidden></div>
-  <div id="note" hidden><span id="noteTxt"></span><button class="btn" id="noteGo" type="button">Zoom to this map</button></div>
-  <div id="load">Loading…</div>
   <div id="find"><input id="q" type="search" placeholder="Search a place or building" aria-label="Search a place or building" autocomplete="off"><div id="hits" hidden></div></div>
-  <div id="pop" hidden><div class="card"></div></div>
-  <div id="pin" hidden></div>
+  <div id="zoom"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">−</button></div>
+  <div id="load">Loading…</div>
   <div id="src" hidden></div>
 </main>
 
@@ -199,14 +204,11 @@ button { font:inherit; color:inherit; }
     <div id="now"><div class="ey" id="nowEy">&nbsp;</div><div class="t" id="nowT">Loading the maps…</div></div>
     <div id="opts">
       <label class="tick"><input type="checkbox" id="cmp">Compare</label>
+      <button class="btn" id="add" type="button" hidden>+ Add map</button>
       <label class="tick"><input type="checkbox" id="lm">Landmarks</label>
       <button class="btn" id="zoomTo" type="button">Zoom to map</button>
       <button class="btn" id="srcBtn" type="button">Source</button>
     </div>
-  </div>
-  <div id="sides" hidden>
-    <button type="button" id="pickA" class="on"><span class="hint">Left</span><b id="pickAT"></b></button>
-    <button type="button" id="pickB"><span class="hint">Right</span><b id="pickBT"></b></button>
   </div>
   <div id="tl">
     <button class="nav" id="prev" type="button" aria-label="Earlier">‹</button>
@@ -237,9 +239,13 @@ const SKIP_YEARS = [1854], SKIP_LAYERS = ['map_1954_ne44_city_detail'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const $ = id => document.getElementById(id);
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MAX_WINS = () => innerWidth < 768 ? 2 : 4;
 
 let YEARS = {}, STOPS = [], HERITAGE = [];
-const V = { a:0, b:0, active:'a', compare:false, landmarks:false, A:null, B:null, shownA:[], shownB:[], layersA:[], layersB:[] };
+// wins[0] is the main map (the bar at the bottom changes it); the others are compare maps, each with its own drop-down
+const V = { wins:[], landmarks:false };
+const main = () => V.wins[0];
+const stage = $('stage');
 
 const areaOf = b => Math.max(0, b[2]-b[0]) * Math.max(0, b[3]-b[1]);
 const inter = (a,b) => [Math.max(a[0],b[0]), Math.max(a[1],b[1]), Math.min(a[2],b[2]), Math.min(a[3],b[3])];
@@ -264,7 +270,7 @@ function style() {
   sources.glab = { type:'raster', tiles:[GREY_LABELS], tileSize:256, maxzoom:16 };
   layers.push({ id:'glab', type:'raster', source:'glab', layout:{ visibility:'none' } });
   sources.lm = { type:'geojson', data:{ type:'FeatureCollection', features:HERITAGE.map(h => ({ type:'Feature', properties:{ name:h.name, ward:h.ward || '' }, geometry:{ type:'Point', coordinates:h.c } })) } };
-  layers.push({ id:'lm', type:'circle', source:'lm', layout:{ visibility:'none' },
+  layers.push({ id:'lm', type:'circle', source:'lm', layout:{ visibility: V.landmarks ? 'visible' : 'none' },
     paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],10,4,15,8], 'circle-color':'#C2413B', 'circle-stroke-color':'#fff', 'circle-stroke-width':2 } });
   return { version:8, sources, layers };
 }
@@ -278,93 +284,128 @@ function apply(m, st) {
     const name = r.layers.length ? r.layers[0].title.replace(/^\d{4}\s*/, '') + (r.layers.length > 1 ? ` + ${r.layers.length - 1} more` : '') : YEARS[st.year].layers[0].title.replace(/^\d{4}\s*/, '');
     title = `${st.year} · ${name}`;
   }
-  if (m._ready) m.getStyle().layers.forEach(l => !['base','lm'].includes(l.id) && m.setLayoutProperty(l.id, 'visibility', ids.has(l.id) ? 'visible' : 'none'));
+  m.getStyle().layers.forEach(l => !['base','lm'].includes(l.id) && m.setLayoutProperty(l.id, 'visibility', ids.has(l.id) ? 'visible' : 'none'));
   return { status, title, layers, ids:[...ids] };
 }
 function show() {
-  if (!V.A || !V.A._ready) return;
-  const sa = STOPS[V.a], ra = apply(V.A, sa);
-  V.shownA = ra.ids; V.layersA = ra.layers;
-  let rb = null;
-  if (V.compare && V.B && V.B._ready) { rb = apply(V.B, STOPS[V.b]); V.shownB = rb.ids; V.layersB = rb.layers; }
-  const act = V.compare && V.active === 'b' ? { st:STOPS[V.b], r:rb } : { st:sa, r:ra };
-  $('nowEy').textContent = V.compare ? 'Comparing' : act.st.fixed ? 'Today' : YEARS[act.st.year].kind;
-  $('nowT').textContent = V.compare ? `${stopName(sa)}  and  ${stopName(STOPS[V.b])}` : ra.title;
-  $('sideA').textContent = stopName(sa); $('sideB').textContent = stopName(STOPS[V.b]);
-  $('pickAT').textContent = stopName(sa); $('pickBT').textContent = stopName(STOPS[V.b]);
-  // a year whose map does not reach this part of the city
-  const off = act.r && act.r.status === 'none';
-  $('note').hidden = !off;
-  if (off) $('noteTxt').textContent = `The ${act.st.year} map does not cover this area.`;
-  $('zoomTo').disabled = !!act.st.fixed;
-  [...$('stops').children].forEach((b, j) => { b.classList.toggle('a', j === V.a); b.classList.toggle('b', V.compare && j === V.b && j !== V.a); b.setAttribute('aria-selected', j === (V.active === 'b' && V.compare ? V.b : V.a)); });
+  const w0 = main(); if (!w0 || !w0.ready) return;
+  const n = V.wins.length;
+  V.wins.forEach((w, k) => {
+    if (!w.ready) return;
+    const st = STOPS[w.stop], r = apply(w.map, st);
+    w.shown = r.ids; w.layers = r.layers; w.title = r.title;
+    const off = r.status === 'none';
+    if (k === 0) {
+      w.lab.textContent = stopName(st);
+      w.note.hidden = !off; if (off) w.note.firstElementChild.textContent = `The ${st.year} map does not cover this area.`;
+    } else {
+      w.lab.textContent = off ? `No ${st.year} map here` : '';
+      w.sel.value = w.stop;
+      [...w.sel.options].forEach((o, j) => o.disabled = j === w0.stop);
+    }
+  });
+  const st0 = STOPS[w0.stop];
+  $('nowEy').textContent = n > 1 ? `Comparing ${n} maps` : st0.fixed ? 'Today' : YEARS[st0.year].kind;
+  $('nowT').textContent = w0.title || '';
+  $('zoomTo').disabled = !!st0.fixed;
+  const others = V.wins.slice(1).map(w => w.stop);
+  [...$('stops').children].forEach((b, j) => { b.classList.toggle('a', j === w0.stop); b.classList.toggle('b', j !== w0.stop && others.includes(j)); b.setAttribute('aria-selected', j === w0.stop); });
   if (!$('src').hidden) fillSrc();
 }
 function centreStop(j) {
   const b = $('stops').children[j]; if (!b) return;
   const s = $('stops'); s.scrollTo({ left: b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2, behavior: STILL ? 'auto' : 'smooth' });
 }
+// the bar changes the main map; if a compare map already shows that year, the two swap
 function setStop(j) {
   j = Math.max(0, Math.min(STOPS.length - 1, j));
-  const k = V.compare && V.active === 'b' ? 'b' : 'a', o = k === 'a' ? 'b' : 'a';
-  if (V.compare && V[o] === j) V[o] = V[k];   // picking the other side's year swaps the two
-  V[k] = j;
-  show(); centreStop(j);
+  const w0 = main(), o = V.wins.slice(1).find(w => w.stop === j);
+  if (o) o.stop = w0.stop;
+  w0.stop = j; show(); centreStop(j);
 }
-const cur = () => V.compare && V.active === 'b' ? V.b : V.a;
 
-function trackLoading(m, ids) {
-  const el = $('load'), check = () => { el.classList.toggle('on', ids().some(id => m.getSource(id) && !m.isSourceLoaded(id))); };
-  m.on('sourcedata', check); m.on('dataloading', check); m.on('idle', () => el.classList.remove('on'));
+// ---- landmarks and the searched-place pin. With two maps both draw the card and the pin, so the divider never cuts them.
+let pops = [], pinAt = null;
+const closePop = () => { pops.forEach(p => p.remove()); pops = []; };
+function drawPins() {
+  V.wins.forEach(w => { w.pin?.remove(); w.pin = null;
+    if (pinAt) { const el = document.createElement('div'); el.className = 'pin'; w.pin = new maplibregl.Marker({ element:el }).setLngLat(pinAt).addTo(w.map); } });
 }
-// a landmark's card and the searched-place pin sit above both maps and follow the map
-let popAt = null, pinAt = null;
-function place() {
-  for (const [el, ll] of [[$('pop'), popAt], [$('pin'), pinAt]]) {
-    el.hidden = !ll || !V.A;
-    if (!el.hidden) { const p = V.A.project(ll); el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`; }
-  }
-}
-const closePop = () => { popAt = null; place(); };
-function wireLandmarks(m) {
+function wireLandmarks(w) {
+  const m = w.map;
   m.on('click', e => {
     const f = V.landmarks && m.queryRenderedFeatures(e.point, { layers:['lm'] })[0];
-    if (!f) return closePop();
+    closePop(); if (!f) return;
     const c = f.geometry.coordinates.slice();
-    $('pop').firstElementChild.innerHTML = `<b>${esc(f.properties.name)}</b><small>${esc(f.properties.ward)}</small><button class="btn" type="button">Zoom here</button>`;
-    $('pop').querySelector('button').onclick = () => { closePop(); V.A.flyTo({ center:c, zoom:16.5, duration: STILL ? 0 : 1400 }); };
-    popAt = c; place();
+    for (const t of (V.wins.length === 2 ? V.wins : [w])) {
+      const el = document.createElement('div'); el.className = 'lm-pop';
+      el.innerHTML = `<b>${esc(f.properties.name)}</b><small>${esc(f.properties.ward)}</small><button class="btn" type="button">Zoom here</button>`;
+      el.querySelector('button').onclick = () => { closePop(); main().map.flyTo({ center:c, zoom:16.5, duration: STILL ? 0 : 1400 }); };
+      pops.push(new maplibregl.Popup({ offset:12, closeButton:false, closeOnClick:false, maxWidth:'260px' }).setLngLat(c).setDOMContent(el).addTo(t.map));
+    }
   });
   m.on('mouseenter', 'lm', () => m.getCanvas().style.cursor = 'pointer');
   m.on('mouseleave', 'lm', () => m.getCanvas().style.cursor = '');
 }
-const mapOpts = extra => ({ style:style(), minZoom:8, maxZoom:19, maxBounds:[77.1,15.7,81.5,20.05], dragRotate:false, pitchWithRotate:false, attributionControl:false, ...extra });
-function makeB() {
-  V.B = new maplibregl.Map({ container:'mapB', ...mapOpts({ center:V.A.getCenter(), zoom:V.A.getZoom() }) });
-  V.B.touchZoomRotate.disableRotation();
-  let busy = false;
-  for (const [m, o] of [[V.A, V.B], [V.B, V.A]]) m.on('move', () => { if (busy) return; busy = true; o.jumpTo({ center:m.getCenter(), zoom:m.getZoom() }); busy = false; });
-  V.B.once('style.load', () => { V.B._ready = true; V.B.setLayoutProperty('lm', 'visibility', V.landmarks ? 'visible' : 'none'); show(); });
-  V.B.on('moveend', show);
-  trackLoading(V.B, () => V.shownB); wireLandmarks(V.B);
+
+// ---- windows
+let syncing = false;
+function addWin(stop) {
+  const k = V.wins.length, el = document.createElement('div'); el.className = 'win';
+  el.innerHTML = `<div class="m"></div><div class="lab"></div>` + (k === 0
+    ? `<div class="note" hidden><span></span><button class="btn" type="button">Zoom to this map</button></div>`
+    : `<div class="wctl"><select aria-label="Year of this map">${STOPS.map((s, j) => `<option value="${j}">${esc(stopName(s))}</option>`).join('')}</select><button type="button" aria-label="Remove this map" title="Remove this map">✕</button></div>`);
+  $('wins').append(el);
+  const w = { el, stop, ready:false, shown:[], layers:[], lab:el.querySelector('.lab'), note:el.querySelector('.note'), sel:el.querySelector('select'), pin:null };
+  const at = k === 0 ? { bounds:START_BOUNDS, fitBoundsOptions:{ padding:8 } } : { center:main().map.getCenter(), zoom:main().map.getZoom() };
+  const m = w.map = new maplibregl.Map({ container:el.querySelector('.m'), style:style(), minZoom:8, maxZoom:19, maxBounds:[77.1,15.7,81.5,20.05],
+    dragRotate:false, pitchWithRotate:false, attributionControl:false, ...at });
+  m.touchZoomRotate.disableRotation();
+  V.wins.push(w);
+  m.on('move', () => { if (syncing) return; syncing = true; for (const o of V.wins) if (o !== w) o.map.jumpTo({ center:m.getCenter(), zoom:m.getZoom() }); syncing = false; });
+  m.once('style.load', () => {
+    w.ready = true;
+    if (k === 0) {   // start on the earliest year whose map covers the opening view
+      const f = frameOf(m), i = STOPS.findIndex(s => !s.fixed && pick(s.year, f).status !== 'none');
+      w.stop = i >= 0 ? i : 0; centreStop(w.stop);
+    }
+    show();
+  });
+  m.on('moveend', show);
+  const el2 = $('load'), check = () => el2.classList.toggle('on', V.wins.some(x => x.shown.some(id => x.map.getSource(id) && !x.map.isSourceLoaded(id))));
+  m.on('sourcedata', check); m.on('dataloading', check); m.on('idle', check);
+  wireLandmarks(w);
+  if (k === 0) w.note.querySelector('button').onclick = zoomToMap;
+  else {
+    w.sel.value = stop;
+    w.sel.onchange = () => { w.stop = +w.sel.value; show(); };
+    el.querySelector('.wctl button').onclick = () => removeWin(w);
+  }
+  closePop(); layout(); drawPins();
+  return w;
 }
-function setCompare(on) {
-  V.compare = on;
-  for (const id of ['mapB', 'div', 'sideA', 'sideB', 'sides']) $(id).hidden = !on;
-  if (on) {
-    if (V.b === V.a || !V.B) V.b = STOPS.findIndex(s => s.fixed && s.fixed.key === 'sat');
-    if (V.b === V.a) V.b = STOPS.findIndex(s => s.fixed && s.fixed.key === 'map');
-    if (!V.B) makeB(); else V.B.jumpTo({ center:V.A.getCenter(), zoom:V.A.getZoom() });
-    requestAnimationFrame(() => V.B.resize());
-  } else setActive('a');
-  requestAnimationFrame(() => { V.A.resize(); show(); });
+function removeWin(w) {
+  closePop(); w.pin?.remove(); w.map.remove(); w.el.remove();
+  V.wins.splice(V.wins.indexOf(w), 1); layout();
 }
-function setActive(k) { V.active = k; $('pickA').classList.toggle('on', k === 'a'); $('pickB').classList.toggle('on', k === 'b'); show(); centreStop(cur()); }
+function layout() {
+  const n = V.wins.length;
+  stage.className = n === 1 ? 'n1' : n === 2 ? 'n2' : 'grid';
+  stage.style.setProperty('--cols', n === 3 ? 3 : 2);
+  $('div').hidden = n !== 2; $('cmp').checked = n > 1; $('add').hidden = n < 2 || n >= MAX_WINS();
+  requestAnimationFrame(() => { V.wins.forEach(w => w.map.resize()); show(); });
+}
+// a new compare map starts on today's satellite image, then today's map, then the latest year not on screen
+function freeStop() {
+  const used = V.wins.map(w => w.stop), order = [STOPS.length - 1, STOPS.length - 2];
+  for (let j = STOPS.length - 3; j >= 0; j--) order.push(j);
+  return order.find(j => !used.includes(j)) ?? 0;
+}
 function zoomToMap() {
-  const st = STOPS[cur()]; if (st.fixed) return;
-  const c = V.A.getCenter(), d = b => Math.hypot((b[0]+b[2])/2 - c.lng, (b[1]+b[3])/2 - c.lat);
+  const st = STOPS[main().stop]; if (st.fixed) return;
+  const m = main().map, c = m.getCenter(), d = b => Math.hypot((b[0]+b[2])/2 - c.lng, (b[1]+b[3])/2 - c.lat);
   const b = YEARS[st.year].layers.map(l => l.bounds).sort((x,y) => d(x) - d(y))[0];
-  V.A.fitBounds([[b[0],b[1]],[b[2],b[3]]], { padding:40, duration: STILL ? 0 : 1400 });
+  m.fitBounds([[b[0],b[1]],[b[2],b[3]]], { padding:40, duration: STILL ? 0 : 1400 });
 }
 function fillSrc() {
   const one = (st, layers) => {
@@ -376,31 +417,32 @@ function fillSrc() {
       return `<div class="item"><b>${esc(l.title)}</b>${meta ? `<div class="meta">${meta}</div>` : ''}${l.attribution && l.attribution !== l.source_name ? `<div class="meta">${esc(l.attribution)}</div>` : ''}${dl}</div>`;
     }).join('');
   };
-  $('src').innerHTML = `<div class="ey">Source</div>` + one(STOPS[V.a], V.layersA) + (V.compare ? one(STOPS[V.b], V.layersB) : '');
+  $('src').innerHTML = `<div class="ey">Source</div>` + V.wins.map(w => one(STOPS[w.stop], w.layers)).join('');
 }
 
 // ---- controls
-$('cmp').onchange = e => setCompare(e.target.checked);
-$('lm').onchange = e => { V.landmarks = e.target.checked; if (!V.landmarks) closePop(); for (const m of [V.A, V.B]) if (m && m._ready) m.setLayoutProperty('lm', 'visibility', V.landmarks ? 'visible' : 'none'); };
-$('pickA').onclick = () => setActive('a'); $('pickB').onclick = () => setActive('b');
-$('prev').onclick = () => setStop(cur() - 1); $('next').onclick = () => setStop(cur() + 1);
-$('zoomTo').onclick = zoomToMap; $('noteGo').onclick = zoomToMap;
+$('cmp').onchange = e => { if (e.target.checked) addWin(freeStop()); else while (V.wins.length > 1) removeWin(V.wins[V.wins.length - 1]); };
+$('add').onclick = () => { if (V.wins.length < MAX_WINS()) addWin(freeStop()); };
+$('lm').onchange = e => { V.landmarks = e.target.checked; if (!V.landmarks) closePop(); for (const w of V.wins) if (w.ready) w.map.setLayoutProperty('lm', 'visibility', V.landmarks ? 'visible' : 'none'); };
+$('prev').onclick = () => setStop(main().stop - 1); $('next').onclick = () => setStop(main().stop + 1);
+$('zin').onclick = () => main().map.zoomIn(); $('zout').onclick = () => main().map.zoomOut();
+$('zoomTo').onclick = zoomToMap;
 $('srcBtn').onclick = e => { e.stopPropagation(); const s = $('src'); s.hidden = !s.hidden; if (!s.hidden) fillSrc(); };
 $('src').onclick = e => e.stopPropagation();
 document.addEventListener('click', () => { $('src').hidden = true; });
 addEventListener('keydown', e => {
-  if (e.target.matches('input, select, textarea')) return;
-  if (e.key === 'ArrowLeft') { setStop(cur() - 1); e.preventDefault(); }
-  if (e.key === 'ArrowRight') { setStop(cur() + 1); e.preventDefault(); }
+  if (e.target.matches('input, select, textarea') || !main()) return;
+  if (e.key === 'ArrowLeft') { setStop(main().stop - 1); e.preventDefault(); }
+  if (e.key === 'ArrowRight') { setStop(main().stop + 1); e.preventDefault(); }
   if (e.key === 'Escape') { $('src').hidden = true; closePop(); }
 });
-// the divider
-let drag = false; const dv = $('div'), stage = $('stage');
+// the divider (two maps only)
+let drag = false; const dv = $('div');
 const setX = x => { const r = stage.getBoundingClientRect(); stage.style.setProperty('--x', Math.max(0, Math.min(r.width, x - r.left)) + 'px'); };
 dv.addEventListener('pointerdown', e => { drag = true; dv.setPointerCapture(e.pointerId); e.preventDefault(); });
 dv.addEventListener('pointermove', e => { if (drag) setX(e.clientX); });
 dv.addEventListener('pointerup', () => { drag = false; });
-addEventListener('resize', () => { stage.style.setProperty('--x', '50%'); place(); });
+addEventListener('resize', () => { stage.style.setProperty('--x', '50%'); if (V.wins.length) layout(); });
 
 // ---- load
 function fail(msg) { $('nowEy').textContent = 'Could not load'; $('nowT').textContent = msg; }
@@ -422,23 +464,11 @@ Promise.all([
   STOPS = years.map(y => ({ year:y })).concat(FIXED.map(f => ({ fixed:f })));
   $('stops').innerHTML = STOPS.map(s => `<button type="button" role="option">${s.fixed ? `Today<small>${s.fixed.t}</small>` : s.year}</button>`).join('');
   [...$('stops').children].forEach((b, j) => b.onclick = () => setStop(j));
-  V.b = STOPS.length - 1;
-  V.A = new maplibregl.Map({ container:'mapA', ...mapOpts({ bounds:START_BOUNDS, fitBoundsOptions:{ padding:8 } }) });
-  V.A.touchZoomRotate.disableRotation();
-  V.A.addControl(new maplibregl.NavigationControl({ showCompass:false }), 'top-right');
-  V.A.once('style.load', () => {
-    V.A._ready = true;
-    V.A.setLayoutProperty('lm', 'visibility', V.landmarks ? 'visible' : 'none');   // ticked before the map was ready
-    // start on the earliest year whose map covers the opening view
-    const f = frameOf(V.A), k = STOPS.findIndex(s => !s.fixed && pick(s.year, f).status !== 'none');
-    V.a = k >= 0 ? k : 0; show(); centreStop(V.a);
-  });
-  V.A.on('moveend', show); V.A.on('move', place);
-  trackLoading(V.A, () => V.shownA); wireLandmarks(V.A);
+  addWin(0);
 }).catch(err => fail(`${err.message}. Check the connection and try again.`));
 
 // ---- place search: the observatory's areas and the heritage list first, then OpenStreetMap places
-// from Photon (only the typed text is sent). The found spot gets a pin.
+// from Photon (only the typed text is sent). The found spot gets a pin in every window.
 let AREAS_LOCAL = [];
 fetch(dataUrl('nav/areas.json')).then(r => r.json()).then(a => {
   const corps = a.corporations || [], zones = a.zones || [];
@@ -450,9 +480,9 @@ fetch(dataUrl('nav/areas.json')).then(r => r.json()).then(a => {
 }).catch(() => {});
 import('./place-search.js').then(m => {
   m.createPlaceSearch({
-    input:$('q'), results:$('hits'), getMap:() => V.A, padding:40,
+    input:$('q'), results:$('hits'), getMap:() => main().map, padding:40,
     local:() => AREAS_LOCAL.concat(HERITAGE.map(h => ({ name:h.name, kind:'Heritage', context:h.ward, center:h.c }))),
-    marker:{ set:(map, ll) => { pinAt = ll; place(); }, clear:() => { pinAt = null; place(); } },
+    marker:{ set:(map, ll) => { pinAt = ll; drawPins(); }, clear:() => { pinAt = null; drawPins(); } },
     onSelect:() => { closePop(); $('q').blur(); },
   });
 }).catch(err => console.warn('place search', err));

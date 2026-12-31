@@ -2,7 +2,8 @@
 
 Compare Hyderabad's archive maps, satellite imagery, toposheets and the 2031 proposed land use
 over time. Since 31 Dec 2026: one map, a timeline bar fixed at the bottom (each year a stop, then today's map
-and satellite image), and two tick boxes: Compare (a second year behind a draggable divider) and Landmarks
+and satellite image), and two tick boxes: Compare (a second map behind a draggable divider, its year picked from a drop-down;
+"Add map" goes on to three or four synced windows side by side, two at most on a phone) and Landmarks
 (heritage buildings as dots). Rasters only. The earlier grid / time slider / map slider page is in git history.
 
 Live at **https://hyderabad.urbanobservatory.in/timeline/** (GitHub Pages, this repo's `main`).
