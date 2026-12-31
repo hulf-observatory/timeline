@@ -1,7 +1,9 @@
 # City Timeline
 
 Compare Hyderabad's archive maps, satellite imagery, toposheets and the 2031 proposed land use
-over time: a grid of synced map windows, a time slider, and a map slider. Rasters only.
+over time. Since 31 Dec 2026: one map, a timeline bar fixed at the bottom (each year a stop, then today's map
+and satellite image), and two tick boxes: Compare (a second year behind a draggable divider) and Landmarks
+(heritage buildings as dots). Rasters only. The earlier grid / time slider / map slider page is in git history.
 
 Live at **https://hyderabad.urbanobservatory.in/timeline/** (GitHub Pages, this repo's `main`).
 One static page (`index.html`) plus `place-search.js` and `vendor/` (MapLibre GL 5.24, fonts).
@@ -29,7 +31,7 @@ What the timeline takes from the catalogue: raster layers in the groups `archive
 digits of the title (land use is dated 2031). One entry per year; a window shows the map covering
 most of its frame, adjacent sheets join, overlapping ones are never stacked. Left out by constants
 near the top of the script: the 1854 plans (`SKIP_YEARS`), the 1954 NE44 city detail
-(`SKIP_LAYERS`); off at launch: 1911, 1954/1955 (the NE44-9 sheet, redated 1955 in Dec 2026), 1956, 2031 (`LAUNCH_SKIP`).
+(`SKIP_LAYERS`). Every other year is a stop on the bar (the old grid's `LAUNCH_SKIP` list is gone).
 
 Each window has a ⓘ with the maps in view, their source, licence and a PMTiles download, and shows
 "Loading…" while its tiles come in. If the catalogue cannot be fetched the page says so.
@@ -45,6 +47,9 @@ test raster, plus the real areas and heritage lists):
     http://127.0.0.1:8130/?data=http://127.0.0.1:8130/test/
 
 ## Check
+
+**Out of date since 31 Dec 2026:** `check/check.mjs` was written for the old grid page and fails on the
+simple page until it is rewritten.
 
     node check/check.mjs            # headless Chrome against test/; screenshots in screenshots/
     node check/check.mjs --live     # against the real catalogue
