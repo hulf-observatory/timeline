@@ -49,9 +49,6 @@ test raster, plus the real areas and heritage lists):
 
 ## Check
 
-**Out of date since 31 Dec 2026:** `check/check.mjs` was written for the old grid page and fails on the
-simple page until it is rewritten.
-
     node check/check.mjs            # headless Chrome against test/; screenshots in screenshots/
     node check/check.mjs --live     # against the real catalogue
 
