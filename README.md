@@ -12,8 +12,7 @@ No server, no build step.
 
 ## Where the data comes from
 
-Everything the page shows is open data addressed as in
-[SCHEME.md in the data repo](https://github.com/hulf-observatory/data/blob/main/SCHEME.md):
+Everything the page shows is open data:
 
 | What | From |
 |---|---|
