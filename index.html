@@ -35,9 +35,9 @@ button { font:inherit; color:inherit; }
 .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); }
 .brand svg { width:32px; height:32px; display:block; }
 .brand b { display:block; font:400 13.5px Outfit,Lato,sans-serif; letter-spacing:.18em; text-transform:uppercase; }
-.brand small { display:block; font:400 11px Lato; color:var(--muted); }
+.brand small { display:block; font:400 12px Lato; color:var(--muted); }
 .spacer { flex:1; }
-.btn { height:36px; display:inline-flex; align-items:center; gap:6px; padding:0 14px; border-radius:var(--r); border:1px solid var(--border);
+.btn { height:40px; display:inline-flex; align-items:center; gap:6px; padding:0 14px; border-radius:var(--r); border:1px solid var(--border);
   background:var(--surface); font:700 14px Lato; cursor:pointer; text-decoration:none; color:var(--ink); white-space:nowrap; }
 .btn:hover { background:var(--surface-2); }
 .btn:disabled { color:var(--disabled); cursor:default; background:var(--surface); }
@@ -58,7 +58,7 @@ button { font:inherit; color:inherit; }
 #src { position:absolute; right:14px; bottom:12px; z-index:7; width:min(360px, calc(100% - 28px)); max-height:60%; overflow:auto; padding:14px 16px;
   background:rgba(255,255,255,.96); border-radius:12px; box-shadow:var(--shadow-float); font-size:14px; }
 #src[hidden] { display:none; }
-#src .ey { font:900 11px Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+#src .ey { font:900 12px Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
 #src .item { padding:8px 0; border-top:1px solid var(--border); }
 #src .item:first-of-type { border-top:0; }
 #src .meta { color:var(--text-2); font-size:13px; margin-top:2px; }
@@ -68,10 +68,10 @@ button { font:inherit; color:inherit; }
 #dock { flex:none; background:var(--surface); border-top:1px solid var(--border); padding:10px 20px calc(10px + env(safe-area-inset-bottom)); }
 #row1 { display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; }
 #now { flex:1 1 220px; min-width:0; }
-#now .ey { font:900 11px Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+#now .ey { font:900 12px Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 #now .t { font:700 17px/1.25 Lato; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #opts { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.tick { height:36px; display:inline-flex; align-items:center; gap:8px; padding:0 12px 0 10px; border:1px solid var(--border-2); border-radius:var(--r); cursor:pointer; font:700 14px Lato; user-select:none; background:var(--surface); }
+.tick { height:40px; display:inline-flex; align-items:center; gap:8px; padding:0 12px 0 10px; border:1px solid var(--border-2); border-radius:var(--r); cursor:pointer; font:700 14px Lato; user-select:none; background:var(--surface); }
 .tick input { width:18px; height:18px; margin:0; accent-color:var(--ink); }
 .tick:has(input:checked) { border-color:var(--ink); }
 #tl { position:relative; display:flex; align-items:stretch; gap:6px; margin-top:10px; }
@@ -89,7 +89,7 @@ button { font:inherit; color:inherit; }
 #stops button.a::after { background:var(--ink); border-color:var(--ink); width:18px; height:18px; margin-left:-9px; top:5px; }
 #stops button.b { color:var(--ink); font-weight:900; }
 #stops button.b::after { border-color:var(--ink); border-width:4px; width:18px; height:18px; margin-left:-9px; top:5px; }
-#stops button small { display:block; font:400 11px Lato; color:var(--muted); margin-top:-2px; }
+#stops button small { display:block; font:400 12px Lato; color:var(--muted); margin-top:-2px; }
 
 @media (max-width: 767px) {
   :root { --bar-h:56px; }
@@ -140,7 +140,7 @@ button { font:inherit; color:inherit; }
 #add[hidden] { display:none; }
 
 /* Observatory menu in the app bar */
-.obs-mbtn { flex:none; width:36px; height:36px; border:1px solid var(--border); border-radius:var(--r); background:var(--surface);
+.obs-mbtn { flex:none; width:40px; height:40px; border:1px solid var(--border); border-radius:var(--r); background:var(--surface);
   display:grid; place-items:center; cursor:pointer; color:var(--ink); padding:0; }
 .obs-mbtn:hover { background:var(--surface-2); }
 .obs-mbtn i { display:block; width:16px; height:1.5px; background:currentColor; box-shadow:0 -5px 0 currentColor, 0 5px 0 currentColor; }
@@ -158,7 +158,7 @@ button { font:inherit; color:inherit; }
 .obs-appmenu-card a[aria-current] { color:var(--ink); font-weight:900; }
 .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 #div:focus-visible i { outline:2px solid var(--ink); outline-offset:2px; }
-.obs-appmenu-card .lab { padding:8px 12px 4px; font:900 11px/1.2 Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.obs-appmenu-card .lab { padding:8px 12px 4px; font:900 12px/1.2 Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 
 /* place search, floating over the map (place-search.js, the same module as the maps viewer and the Accessibility Atlas) */
 #find { position:absolute; left:12px; top:12px; z-index:9; width:min(300px, calc(100% - 68px)); }
@@ -171,9 +171,9 @@ button { font:inherit; color:inherit; }
 .ps-item.ps-active, .ps-item:hover { background:var(--surface-2); }
 .ps-text { flex:1; min-width:0; display:flex; flex-direction:column; }
 .ps-ctx { font-size:12px; color:var(--muted); }
-.ps-kind { flex:none; font:900 10px Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.ps-kind { flex:none; font:900 12px Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 .ps-status { margin:4px 8px; font-size:13px; color:var(--muted); }
-.ps-credit { margin:6px 8px 2px; padding-top:6px; border-top:1px solid var(--border); font-size:11px; color:var(--muted); }
+.ps-credit { margin:6px 8px 2px; padding-top:6px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); }
 </style>
 <!-- visit counter: page, referring site, country; no cookies, no IP addresses (live-feed/visits.js) -->
 <script src="https://api.urbanobservatory.in/visits.js" defer></script>
