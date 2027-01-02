@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>City Timeline</title>
+<title>City Timeline · Hyderabad Urban Observatory</title>
 <meta name="description" content="Hyderabad's archive maps and imagery on one timeline, with today's map and satellite image.">
 <!-- One map and a timeline bar fixed at the bottom. Compare adds a second map behind a divider, with its year in a
      drop-down; "Add map" goes on to three or four windows side by side. Landmarks is a tick box (Dec 2026). -->
@@ -149,6 +149,10 @@ button { font:inherit; color:inherit; }
 .obs-live-dot::after { content:''; position:absolute; inset:0; border-radius:50%; background:#4A9447; animation:obs-live-pulse 1.8s ease-out infinite; }
 @keyframes obs-live-pulse { 0% { transform:scale(1); opacity:.6; } 100% { transform:scale(2.8); opacity:0; } }
 @media (prefers-reduced-motion: reduce) { .obs-live-dot::after { animation:none; } }
+.obs-appmenu-card a.sub { padding:7px 12px 7px 26px; font-size:14px; }
+.obs-appmenu-card a[aria-current] { color:var(--ink); font-weight:900; }
+.vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+#div:focus-visible i { outline:2px solid var(--ink); outline-offset:2px; }
 .obs-appmenu-card .lab { padding:8px 12px 4px; font:900 11px/1.2 Lato; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 
 /* place search, floating over the map (place-search.js, the same module as the maps viewer and the Accessibility Atlas) */
@@ -184,6 +188,9 @@ button { font:inherit; color:inherit; }
   <a href="https://hyderabad.urbanobservatory.in/live/" class="obs-live"><i class="obs-live-dot" aria-hidden="true"></i>Live</a>
   <a href="https://hyderabad.urbanobservatory.in/maps/">Layers</a>
   <a href="https://hyderabad.urbanobservatory.in/tools/">Tools</a>
+  <a class="sub" href="https://hyderabad.urbanobservatory.in/lakes/">Lake Atlas</a>
+  <a class="sub" href="https://hyderabad.urbanobservatory.in/access/">Accessibility Atlas</a>
+  <a class="sub" href="https://hyderabad.urbanobservatory.in/timeline/" aria-current="page">City Timeline</a>
   <a href="https://hyderabad.urbanobservatory.in/stories/">Stories</a>
   <a href="https://hyderabad.urbanobservatory.in/contribute/">Contribute</a>
   <a href="https://hyderabad.urbanobservatory.in/data/">Data access</a>
@@ -191,8 +198,9 @@ button { font:inherit; color:inherit; }
 </nav>
 
 <main id="stage" class="n1">
+  <h1 class="vh">City Timeline: old maps of Hyderabad, year by year</h1>
   <div id="wins"></div>
-  <div id="div" hidden role="slider" aria-label="Drag to wipe between the two maps"><i>⇆</i></div>
+  <div id="div" hidden role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Wipe between the two maps: drag, or use the left and right arrow keys"><i>⇆</i></div>
   <div id="find"><input id="q" type="search" placeholder="Search a place or building" aria-label="Search a place or building" autocomplete="off"><div id="hits" hidden></div></div>
   <div id="zoom"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">−</button></div>
   <div id="load">Loading…</div>
@@ -442,6 +450,13 @@ const setX = x => { const r = stage.getBoundingClientRect(); stage.style.setProp
 dv.addEventListener('pointerdown', e => { drag = true; dv.setPointerCapture(e.pointerId); e.preventDefault(); });
 dv.addEventListener('pointermove', e => { if (drag) setX(e.clientX); });
 dv.addEventListener('pointerup', () => { drag = false; });
+// keyboard: left and right arrows move the divider a twentieth of the width
+dv.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const r = stage.getBoundingClientRect(), x = dv.getBoundingClientRect().left + 22 + (e.key === 'ArrowLeft' ? -1 : 1) * r.width / 20;
+  setX(x); dv.setAttribute('aria-valuenow', Math.round(Math.max(0, Math.min(r.width, x - r.left)) / r.width * 100));
+  e.preventDefault(); e.stopPropagation();
+});
 addEventListener('resize', () => { stage.style.setProperty('--x', '50%'); if (V.wins.length) layout(); });
 
 // ---- load
